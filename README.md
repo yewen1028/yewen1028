@@ -61,3 +61,12 @@
     <img width="100%" alt="Snake eating my contribution graph" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/snake-dark.svg" />
   </picture>
 </p>
+
+<br />
+
+<div align="center">
+  <i>⭐ Feel free to explore my repositories. Feedback and collaboration are always welcome!</i>
+</div>
+
+<!-- Animated footer wave -->
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:17181A,100:A3C9A8&height=120&section=footer&animation=fadeIn" alt="" />
