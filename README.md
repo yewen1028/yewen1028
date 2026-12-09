@@ -5,6 +5,8 @@
 <p align="center">
   <a href="mailto:sohyewen@gmail.com"><img src="assets/btn-email.svg" height="64" alt="Email: sohyewen@gmail.com" /></a>
   <a href="https://www.linkedin.com/in/soh-ye-wen-21b800380/"><img src="assets/btn-linkedin.svg" height="64" alt="LinkedIn" /></a>
+  <br />
+  <a href="https://sohyewen.vercel.app"><img src="assets/btn-portfolio.svg" height="64" alt="Portfolio: sohyewen.vercel.app" /></a>
   <a href="https://nova-ai-one-rho.vercel.app"><img src="assets/btn-nova.svg" height="64" alt="Nova AI live demo" /></a>
 </p>
 
@@ -42,16 +44,25 @@
 <h3 align="center">Building</h3>
 
 <p align="center">
-  <a href="https://github.com/yewen1028/nova-ai"><img src="https://github-readme-stats.vercel.app/api/pin/?username=yewen1028&repo=nova-ai&bg_color=17181A&title_color=EDEBE6&text_color=9C9A94&icon_color=A3C9A8&border_color=2D2F33" alt="Nova AI" /></a>
-  <a href="https://github.com/yewen1028/What2Eat"><img src="https://github-readme-stats.vercel.app/api/pin/?username=yewen1028&repo=What2Eat&bg_color=17181A&title_color=EDEBE6&text_color=9C9A94&icon_color=A3C9A8&border_color=2D2F33" alt="What2Eat" /></a>
+  <a href="https://github.com/yewen1028/nova-ai"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-nova-ai.svg" alt="Nova AI" /></a>
+  <a href="https://github.com/yewen1028/What2Eat"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-what2eat.svg" alt="What2Eat" /></a>
 </p>
 
 <h3 align="center">Activity</h3>
 
 <p align="center">
-  <img height="170" src="https://github-readme-stats.vercel.app/api?username=yewen1028&show_icons=true&count_private=true&bg_color=17181A&title_color=EDEBE6&text_color=9C9A94&icon_color=A3C9A8&border_color=2D2F33" alt="GitHub stats" />
-  <img height="170" src="https://streak-stats.demolab.com?user=yewen1028&background=17181A&stroke=2D2F33&ring=A3C9A8&fire=A3C9A8&currStreakNum=EDEBE6&sideNums=EDEBE6&currStreakLabel=A3C9A8&sideLabels=9C9A94&dates=9C9A94&border=2D2F33" alt="GitHub streak" />
+  <img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/stats.svg" alt="GitHub stats" />
+  <img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/streak.svg" alt="GitHub streak" />
 </p>
+
+<p align="center">
+  <img width="804" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/languages.svg" alt="Most used languages" />
+</p>
+
+<h3 align="center">Recently</h3>
+
+<!--START_SECTION:activity-->
+<!--END_SECTION:activity-->
 
 <!-- Animated: the snake eats the contribution graph (light and dark versions) -->
 <p align="center">
