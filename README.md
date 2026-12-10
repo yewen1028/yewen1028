@@ -3,11 +3,10 @@
 </p>
 
 <p align="center">
-  <a href="mailto:sohyewen@gmail.com"><img src="assets/btn-email.svg" height="64" alt="Email: sohyewen@gmail.com" /></a>
-  <a href="https://www.linkedin.com/in/soh-ye-wen-21b800380/"><img src="assets/btn-linkedin.svg" height="64" alt="LinkedIn" /></a>
-  <br />
-  <a href="https://sohyewen.vercel.app"><img src="assets/btn-portfolio.svg" height="64" alt="Portfolio: sohyewen.vercel.app" /></a>
-  <a href="https://nova-ai-one-rho.vercel.app"><img src="assets/btn-nova.svg" height="64" alt="Nova AI live demo" /></a>
+  <a href="mailto:sohyewen@gmail.com"><img src="assets/btn-email.svg" width="200" alt="Email: sohyewen@gmail.com" /></a>
+  <a href="https://www.linkedin.com/in/soh-ye-wen-21b800380/"><img src="assets/btn-linkedin.svg" width="200" alt="LinkedIn" /></a>
+  <a href="https://sohyewen.vercel.app"><img src="assets/btn-portfolio.svg" width="200" alt="Portfolio: sohyewen.vercel.app" /></a>
+  <a href="https://nova-ai-one-rho.vercel.app"><img src="assets/btn-nova.svg" width="200" alt="Nova AI live demo" /></a>
 </p>
 
 <p align="center">
