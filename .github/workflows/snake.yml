@@ -1,6 +1,6 @@
 name: Update profile images
 
-# Draws the stats, streak, languages, coding time, project and 3D contribution cards, plus the snake,
+# Draws the stats, streak, languages, project and 3D contribution cards, plus the snake,
 # and publishes them to the "output" branch that the README points at.
 on:
   schedule:
