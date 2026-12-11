@@ -35,6 +35,10 @@
 </p>
 
 <p align="center">
+  <img width="804" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/wakatime.svg" alt="Coding time this week, from WakaTime" />
+</p>
+
+<p align="center">
   <img width="804" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/contributions-3d.svg" alt="My contributions over the last year as a 3D graph" />
 </p>
 

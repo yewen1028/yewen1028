@@ -1,11 +1,15 @@
-"""Draws the profile's stats, streak and languages cards as SVG files.
+"""Draws the profile's stats, streak, languages and coding-time cards as SVG files.
 
 Runs inside GitHub Actions with the built-in GITHUB_TOKEN, so the README never
 depends on a public stats service being up. Standard library only.
 
     python cards.py <login> <out_dir>          # live data from the GitHub API
     python cards.py <login> <out_dir> --sample # made-up data, for previewing
+
+The coding-time card reads WakaTime with the WAKATIME_API_KEY secret. Without the key,
+or before WakaTime has a week of data, it draws a "waiting for data" card instead.
 """
+import base64
 import datetime as dt
 import json
 import math
@@ -313,12 +317,61 @@ def repo_card(r):
     return frame(400, 160, r["name"], body)
 
 
+def fetch_waka():
+    """Last 7 days from WakaTime, or None when there is no key or no data yet."""
+    key = os.environ.get("WAKATIME_API_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        req = urllib.request.Request("https://wakatime.com/api/v1/users/current/stats/last_7_days", headers={
+            "Authorization": "Basic " + base64.b64encode(key.encode()).decode()})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.load(r)["data"]
+    except Exception as e:  # never let WakaTime break the other cards
+        print("WakaTime skipped:", e)
+        return None
+    langs = [(l["name"], l["total_seconds"]) for l in d.get("languages", []) if l.get("total_seconds", 0) >= 60]
+    if not langs:
+        return None
+    return dict(total=d.get("total_seconds") or sum(t for _, t in langs), langs=langs)
+
+
+def sample_waka():
+    return dict(total=66960, langs=[("Java", 23040), ("C++", 14760), ("Python", 12960), ("TypeScript", 10440), ("Assembly", 5760)])
+
+
+def hours(sec):
+    h, m = int(sec // 3600), int(sec % 3600 // 60)
+    return f"{h} hr{'s' if h != 1 else ''} {m} mins" if h else f"{m} mins"
+
+
+def waka_card(w, top=5):
+    if not w:
+        body = (f'<text class="k" x="24" y="72">Tracking with WakaTime. This card fills in once a few days of coding are recorded.</text>'
+                + "".join(f'<rect x="24" y="{98 + i * 14}" width="{756 - i * 120}" height="6" rx="3" fill="{TILE}"/>' for i in range(3)))
+        return frame(804, 150, "Coding time this week", body)
+    langs = sorted(w["langs"], key=lambda kv: -kv[1])[:top]
+    most = langs[0][1]
+    body = (f'<text class="big" x="780" y="40" text-anchor="end" style="font-size:24px">{hours(w["total"])}</text>'
+            f'<style>.bar{{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:grow .9s cubic-bezier(.2,.7,.2,1) forwards}} '
+            f'@keyframes grow{{to{{transform:scaleX(1)}}}} @media (prefers-reduced-motion: reduce){{.bar{{animation:none;transform:none}}}}</style>')
+    for i, (name, sec) in enumerate(langs):
+        y = 78 + i * 30
+        body += (f'<g class="in" style="animation-delay:{i * 80}ms"><text class="v" x="24" y="{y + 5}" style="font-weight:500">{escape(name)}</text>'
+                 f'<text class="k" x="780" y="{y + 5}" text-anchor="end">{hours(sec)}</text></g>'
+                 f'<rect x="140" y="{y - 5}" width="520" height="10" rx="3" fill="{TILE}"/>'
+                 f'<rect class="bar" x="140" y="{y - 5}" width="{max(sec / most * 520, 4):.0f}" height="10" rx="3" '
+                 f'fill="{LANG_COLORS.get(name, SAGE)}" style="animation-delay:{100 + i * 80}ms"/>')
+    return frame(804, 78 + len(langs) * 30 + 10, "Coding time this week", body)
+
+
 def main():
     login, out = sys.argv[1], sys.argv[2]
     s = sample() if "--sample" in sys.argv else fetch(login)
     os.makedirs(out, exist_ok=True)
     pins = sample_pins() if "--sample" in sys.argv else fetch_pins(login)
     cards = [("stats", stats_card(s)), ("streak", streak_card(s)), ("languages", langs_card(s)), ("contributions-3d", city_card(s))]
+    cards.append(("wakatime", waka_card(sample_waka() if "--sample" in sys.argv else fetch_waka())))
     cards += [(f"repo-{r['name'].lower()}", repo_card(r)) for r in pins]
     for name, svg in cards:
         with open(os.path.join(out, f"{name}.svg"), "w", encoding="utf-8") as f:
