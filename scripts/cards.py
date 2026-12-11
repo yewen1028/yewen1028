@@ -345,11 +345,13 @@ def fetch_waka():
         return None
     try:
         req = urllib.request.Request("https://wakatime.com/api/v1/users/current/stats/last_7_days", headers={
-            "Authorization": "Basic " + base64.b64encode(key.encode()).decode()})
+            "Authorization": "Basic " + base64.b64encode(key.encode()).decode(),
+            "User-Agent": "yewen1028-profile-cards/1.0", "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=30) as r:
             d = json.load(r)["data"]
     except Exception as e:  # never let WakaTime break the other cards
-        print("WakaTime skipped:", e)
+        detail = e.read()[:300] if hasattr(e, "read") else b""
+        print("WakaTime skipped:", e, detail)
         return None
     langs = [(l["name"], l["total_seconds"]) for l in d.get("languages", []) if l.get("total_seconds", 0) >= 60]
     if not langs:
