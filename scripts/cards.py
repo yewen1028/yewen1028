@@ -8,6 +8,7 @@ depends on a public stats service being up. Standard library only.
 """
 import datetime as dt
 import json
+import math
 import os
 import sys
 import urllib.request
@@ -136,23 +137,90 @@ def stats_card(s):
         y = 70 + i * 22
         body += (f'<g class="in" style="animation-delay:{i * 80}ms"><text class="k" x="24" y="{y}">{k}</text>'
                  f'<text class="v" x="376" y="{y}" text-anchor="end">{v:,}</text></g>')
-    return frame(400, 180, "GitHub stats", body)
+    return frame(400, 184, "GitHub stats", body)
 
 
 def streak_card(s):
     cur, longest, total, since = streaks(s["days"], s["today"])
     since = dt.date.fromisoformat(since).strftime("%b %Y")
+    # the ring fills to how close the current streak is to the longest one, drawing itself in
+    r, cx, cy = 30, 200, 96
+    circ = 2 * math.pi * r
+    frac = 0 if cur == 0 else max(cur / max(longest, 1), .04)
+    ring = (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{TILE}" stroke-width="5"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{SAGE}" stroke-width="5" stroke-linecap="round" '
+            f'transform="rotate(-90 {cx} {cy})" style="stroke-dasharray:{circ:.1f};stroke-dashoffset:{circ:.1f};'
+            f'animation:draw 1.4s cubic-bezier(.2,.8,.2,1) .25s forwards"/>'
+            f'<path class="flame" d="M200 56c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 1 3 3 4 0-3 0-6 0-8z" fill="{SAGE}"/>'
+            f'<style>@keyframes draw{{to{{stroke-dashoffset:{circ * (1 - frac):.1f}}}}} '
+            f'.flame{{transform-origin:200px 70px;animation:flick 1.6s ease-in-out infinite}} @keyframes flick{{50%{{transform:scale(1.15)}}}} '
+            f'@media (prefers-reduced-motion: reduce){{circle{{animation:none!important;stroke-dashoffset:{circ * (1 - frac):.1f}!important}}.flame{{animation:none}}}}</style>')
     cols = [(67, f"{total:,}", "Total contributions", f"since {since}"),
             (200, str(cur), "Current streak", "days in a row"),
             (333, str(longest), "Longest streak", "days")]
-    body = f'<line x1="133" y1="64" x2="133" y2="152" stroke="{LINE}"/><line x1="267" y1="64" x2="267" y2="152" stroke="{LINE}"/>'
+    body = f'<line x1="133" y1="64" x2="133" y2="164" stroke="{LINE}"/><line x1="267" y1="64" x2="267" y2="164" stroke="{LINE}"/>' + ring
     for i, (x, big, label, sub) in enumerate(cols):
-        fill = f' style="fill:{SAGE}"' if i == 1 else ""
-        body += (f'<g class="in" style="animation-delay:{i * 100}ms" text-anchor="middle">'
-                 f'<text class="big" x="{x}" y="108"{fill}>{big}</text>'
-                 f'<text class="v" x="{x}" y="132" style="font-size:13px">{label}</text>'
-                 f'<text class="s" x="{x}" y="150">{sub}</text></g>')
-    return frame(400, 180, "Streak", body)
+        size = ' style="font-size:24px"' if i == 1 else ""
+        body += (f'<g class="in" style="animation-delay:{150 + i * 100}ms" text-anchor="middle">'
+                 f'<text class="big" x="{x}" y="105"{size}>{big}</text>'
+                 f'<text class="v" x="{x}" y="148" style="font-size:13px">{label}</text>'
+                 f'<text class="s" x="{x}" y="166">{sub}</text></g>')
+    return frame(400, 184, "Streak", body)
+
+
+def mix(hexcol, k):
+    """hexcol darkened toward the card background: k=1 keeps it, k=0 is the background."""
+    a = [int(hexcol[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(BG[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x * k + y * (1 - k)):02X}" for x, y in zip(a, b))
+
+
+def city_card(s, weeks=53):
+    """The last year of contributions as a block of towers, one per day, rising week by week."""
+    today = s["today"]
+    start = today - dt.timedelta(days=today.weekday() + 1 + (weeks - 1) * 7)   # a Sunday, like GitHub's grid
+    cells = []
+    for w in range(weeks):
+        for d in range(7):
+            day = start + dt.timedelta(days=w * 7 + d)
+            if day > today:
+                continue
+            cells.append((w, d, s["days"].get(day.isoformat(), 0)))
+    counts = sorted(c for _, _, c in cells if c > 0)
+    def level(c):
+        if c == 0 or not counts:
+            return 0
+        q = [counts[int(len(counts) * f)] for f in (.25, .5, .75)]
+        return 1 + sum(c > x for x in q)
+    shades = ["#24282A", "#33453A", "#4E7058", "#78A383", "#A3C9A8"]
+    W, H = 804, 300
+    ux, uy, vx, vy, g = 13.0, 1.1, -7.4, 6.4, .84            # week step, day step, block size within a cell
+    ox, oy = 86, 176
+    body = ""
+    for d in range(7):
+        for w, dd, c in [t for t in cells if t[1] == d]:
+            lv = level(c)
+            h = 3 + lv * 15
+            x0, y0 = ox + w * ux + d * vx, oy + w * uy + d * vy
+            U = (ux * g, uy * g); V = (vx * g, vy * g)
+            def P(a, b, up):
+                return f"{x0 + a * U[0] + b * V[0]:.1f},{y0 + a * U[1] + b * V[1] - up:.1f}"
+            top = " ".join(P(a, b, h) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)))
+            front = " ".join((P(0, 1, h), P(1, 1, h), P(1, 1, 0), P(0, 1, 0)))
+            side = " ".join((P(1, 0, h), P(1, 1, h), P(1, 1, 0), P(1, 0, 0)))
+            col = shades[lv]
+            body += (f'<g class="tw" style="animation-delay:{.2 + w * .025:.3f}s;transform-origin:{x0:.1f}px {y0 + V[1]:.1f}px">'
+                     f'<polygon points="{front}" fill="{mix(col, .62)}"/><polygon points="{side}" fill="{mix(col, .42)}"/>'
+                     f'<polygon points="{top}" fill="{col}"/></g>')
+    legend = "".join(f'<rect x="{680 + i * 16}" y="27" width="11" height="11" rx="2" fill="{c}"/>' for i, c in enumerate(shades))
+    year_total = sum(c for _, _, c in cells)
+    style = ('<style>.tw{transform:scaleY(0);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards} '
+             '@keyframes rise{to{transform:scaleY(1)}} '
+             '@media (prefers-reduced-motion: reduce){.tw{animation:none;transform:none}}</style>')
+    body = (style + f'<text class="s" x="24" y="58">each tower is one day; taller means more contributions</text>'
+            f'<g>{body}</g>'
+            f'<text class="s" x="676" y="36" text-anchor="end">less</text>{legend}<text class="s" x="{684 + 5 * 16}" y="36">more</text>')
+    return frame(W, H, f"{year_total:,} contributions in the last year", body)
 
 
 def langs_card(s, top=6):
@@ -249,7 +317,7 @@ def main():
     s = sample() if "--sample" in sys.argv else fetch(login)
     os.makedirs(out, exist_ok=True)
     pins = sample_pins() if "--sample" in sys.argv else fetch_pins(login)
-    cards = [("stats", stats_card(s)), ("streak", streak_card(s)), ("languages", langs_card(s))]
+    cards = [("stats", stats_card(s)), ("streak", streak_card(s)), ("languages", langs_card(s)), ("contributions-3d", city_card(s))]
     cards += [(f"repo-{r['name'].lower()}", repo_card(r)) for r in pins]
     for name, svg in cards:
         with open(os.path.join(out, f"{name}.svg"), "w", encoding="utf-8") as f:
