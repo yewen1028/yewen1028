@@ -10,6 +10,7 @@ The coding-time card reads WakaTime with the WAKATIME_API_KEY secret. Without th
 or before WakaTime has a week of data, it draws a "waiting for data" card instead.
 """
 import base64
+import colorsys
 import datetime as dt
 import json
 import math
@@ -179,6 +180,18 @@ def mix(hexcol, k):
     return "#" + "".join(f"{round(x * k + y * (1 - k)):02X}" for x, y in zip(a, b))
 
 
+# one hue per month (Jan..Dec), going round the colour wheel so neighbouring months differ
+MONTH_HUES = [(200 + 30 * i) % 360 for i in range(12)]
+
+
+def month_shade(month, lv):
+    """Colour for a day: the month picks the hue, more contributions make it darker and richer."""
+    light = {1: .80, 2: .66, 3: .52, 4: .40}[lv]
+    sat = {1: .42, 2: .50, 3: .56, 4: .62}[lv]
+    r, g, b = colorsys.hls_to_rgb(MONTH_HUES[month - 1] / 360, light, sat)
+    return "#" + "".join(f"{round(x * 255):02X}" for x in (r, g, b))
+
+
 def city_card(s, weeks=53):
     """The last year of contributions as a block of towers, one per day, rising week by week."""
     today = s["today"]
@@ -189,8 +202,8 @@ def city_card(s, weeks=53):
             day = start + dt.timedelta(days=w * 7 + d)
             if day > today:
                 continue
-            cells.append((w, d, s["days"].get(day.isoformat(), 0)))
-    counts = sorted(c for _, _, c in cells if c > 0)
+            cells.append((w, d, s["days"].get(day.isoformat(), 0), day.month))
+    counts = sorted(t[2] for t in cells if t[2] > 0)
     def level(c):
         if c == 0 or not counts:
             return 0
@@ -202,7 +215,7 @@ def city_card(s, weeks=53):
     ox, oy = 86, 176
     body = ""
     for d in range(7):
-        for w, dd, c in [t for t in cells if t[1] == d]:
+        for w, dd, c, mo in [t for t in cells if t[1] == d]:
             lv = level(c)
             h = 3 + lv * 15
             x0, y0 = ox + w * ux + d * vx, oy + w * uy + d * vy
@@ -212,17 +225,25 @@ def city_card(s, weeks=53):
             top = " ".join(P(a, b, h) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)))
             front = " ".join((P(0, 1, h), P(1, 1, h), P(1, 1, 0), P(0, 1, 0)))
             side = " ".join((P(1, 0, h), P(1, 1, h), P(1, 1, 0), P(1, 0, 0)))
-            col = shades[lv]
+            col = month_shade(mo, lv) if lv else shades[0]
             body += (f'<g class="tw" style="animation-delay:{.2 + w * .025:.3f}s;transform-origin:{x0:.1f}px {y0 + V[1]:.1f}px">'
-                     f'<polygon points="{front}" fill="{mix(col, .62)}"/><polygon points="{side}" fill="{mix(col, .42)}"/>'
+                     f'<polygon points="{front}" fill="{mix(col, .78)}"/><polygon points="{side}" fill="{mix(col, .6)}"/>'
                      f'<polygon points="{top}" fill="{col}"/></g>')
-    legend = "".join(f'<rect x="{680 + i * 16}" y="27" width="11" height="11" rx="2" fill="{c}"/>' for i, c in enumerate(shades))
-    year_total = sum(c for _, _, c in cells)
+    legend = "".join(f'<rect x="{680 + i * 16}" y="27" width="11" height="11" rx="2" fill="{month_shade(today.month, i) if i else shades[0]}"/>' for i in range(5))
+    # month names under the first week of each month, in that month's colour
+    labels, seen = "", set()
+    for w, d, c, mo in cells:
+        if d == 6 and mo not in seen and w < weeks - 1:
+            seen.add(mo)
+            lx, ly = ox + w * ux + 7 * vx + 4, oy + w * uy + 7 * vy + 14
+            labels += (f'<text class="s" x="{lx:.1f}" y="{ly:.1f}" style="font-size:11px;fill:{month_shade(mo, 2)}">'
+                       f'{dt.date(2000, mo, 1):%b}</text>')
+    year_total = sum(t[2] for t in cells)
     style = ('<style>.tw{transform:scaleY(0);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards} '
              '@keyframes rise{to{transform:scaleY(1)}} '
              '@media (prefers-reduced-motion: reduce){.tw{animation:none;transform:none}}</style>')
-    body = (style + f'<text class="s" x="24" y="58">each tower is one day; taller means more contributions</text>'
-            f'<g>{body}</g>'
+    body = (style + f'<text class="s" x="24" y="58">each tower is one day, coloured by month; taller and darker means more contributions</text>'
+            f'<g>{body}</g>{labels}'
             f'<text class="s" x="676" y="36" text-anchor="end">less</text>{legend}<text class="s" x="{684 + 5 * 16}" y="36">more</text>')
     return frame(W, H, f"{year_total:,} contributions in the last year", body)
 
