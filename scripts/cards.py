@@ -251,10 +251,11 @@ def langs_card(s, top=6):
     return frame(W, h, "Most used languages", body)
 
 
-PINS = ["nova-ai", "What2Eat"]
+PINS = ["nova-ai", "ParkVault"]
 # used only while a repo has no description set on GitHub
 FALLBACK = {"nova-ai": "AI chatbot interface, with a live demo you can try in the browser.",
-            "What2Eat": "Web app that helps you decide what to eat, built with React and TypeScript."}
+            "What2Eat": "Web app that helps you decide what to eat, built with React and TypeScript.",
+            "ParkVault": "Parking fee system in 32-bit x86 assembly, with billing, input checks and file reports."}
 
 
 def rest(path):
@@ -275,10 +276,10 @@ def fetch_pins(login):
 
 
 def sample_pins():
-    return [dict(name=n, desc=FALLBACK[n], lang=l, stars=0, forks=0) for n, l in (("nova-ai", "JavaScript"), ("What2Eat", "TypeScript"))]
+    return [dict(name=n, desc=FALLBACK[n], lang=l, stars=0, forks=0) for n, l in (("nova-ai", "JavaScript"), ("ParkVault", "Assembly"))]
 
 
-LANG_COLORS = {"TypeScript": "#3178c6", "JavaScript": "#f1e05a", "Python": "#3572A5", "Java": "#b07219",
+LANG_COLORS = {"Assembly": "#6E4C13", "TypeScript": "#3178c6", "JavaScript": "#f1e05a", "Python": "#3572A5", "Java": "#b07219",
                "C++": "#f34b7d", "HTML": "#e34c26", "CSS": "#663399", "PHP": "#4F5D95", "C#": "#178600"}
 
 
