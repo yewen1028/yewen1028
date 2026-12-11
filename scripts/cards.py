@@ -6,10 +6,9 @@ depends on a public stats service being up. Standard library only.
     python cards.py <login> <out_dir>          # live data from the GitHub API
     python cards.py <login> <out_dir> --sample # made-up data, for previewing
 
-The coding-time card reads WakaTime with the WAKATIME_API_KEY secret. Without the key,
-or before WakaTime has a week of data, it draws a "waiting for data" card instead.
+The coding-time card reads the public WakaTime profile. Before WakaTime has any data,
+it draws a "waiting for data" card instead.
 """
-import base64
 import colorsys
 import datetime as dt
 import json
@@ -338,23 +337,25 @@ def repo_card(r):
     return frame(400, 160, r["name"], body)
 
 
+# WakaTime only lets plugins use the API key, so the card reads the public profile instead.
+# On wakatime.com, "Display code time publicly" and "Display languages publicly" must be on.
+WAKATIME_USER = "b0230fef-21be-4bc3-adc8-d8e4b076ec4f"
+
+
 def fetch_waka():
-    """Last 7 days from WakaTime, or None when there is no key or no data yet."""
-    key = os.environ.get("WAKATIME_API_KEY", "").strip()
-    if not key:
-        return None
+    """Last 7 days from the public WakaTime profile, or None while there is no data yet."""
     try:
-        req = urllib.request.Request("https://wakatime.com/api/v1/users/current/stats/last_7_days", headers={
-            "Authorization": "Basic " + base64.b64encode(key.encode()).decode(),
-            "User-Agent": "yewen1028-profile-cards/1.0", "Accept": "application/json"})
+        req = urllib.request.Request(f"https://wakatime.com/api/v1/users/{WAKATIME_USER}/stats/last_7_days",
+                                     headers={"User-Agent": "yewen1028-profile-cards/1.0", "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=30) as r:
-            d = json.load(r)["data"]
+            d = json.load(r).get("data") or {}
     except Exception as e:  # never let WakaTime break the other cards
         detail = e.read()[:300] if hasattr(e, "read") else b""
         print("WakaTime skipped:", e, detail)
         return None
-    langs = [(l["name"], l["total_seconds"]) for l in d.get("languages", []) if l.get("total_seconds", 0) >= 60]
+    langs = [(l["name"], l["total_seconds"]) for l in d.get("languages") or [] if l.get("total_seconds", 0) >= 60]
     if not langs:
+        print("WakaTime: no language data yet")
         return None
     return dict(total=d.get("total_seconds") or sum(t for _, t in langs), langs=langs)
 
