@@ -35,6 +35,10 @@
 </p>
 
 <p align="center">
+  <img width="804" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/commits.svg" alt="My commits on each of the last 30 days" />
+</p>
+
+<p align="center">
   <img width="804" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/contributions-3d.svg" alt="My contributions over the last year as a 3D graph" />
 </p>
 

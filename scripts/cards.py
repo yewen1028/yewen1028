@@ -35,6 +35,9 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
     }
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
+      commitContributionsByRepository(maxRepositories: 100) {
+        contributions(first: 100) { nodes { occurredAt commitCount } }
+      }
       restrictedContributionsCount
       contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
     }
@@ -76,7 +79,13 @@ def fetch(login):
             langs.setdefault(n["name"], [0, n["color"] or MUTED])[0] += e["size"]
 
     cc = first["contributionsCollection"]
-    return dict(
+    commit_days = {}
+    for repo in cc["commitContributionsByRepository"]:
+        for n in repo["contributions"]["nodes"]:
+            # GitHub gives UTC; count each commit on its Malaysia (UTC+8) date
+            day = (dt.datetime.fromisoformat(n["occurredAt"].replace("Z", "+00:00")) + dt.timedelta(hours=8)).date()
+            commit_days[day.isoformat()] = commit_days.get(day.isoformat(), 0) + n["commitCount"]
+    return dict(commit_days=commit_days,
         year_total=cc["contributionCalendar"]["totalContributions"],
         commits=cc["totalCommitContributions"] + cc["restrictedContributionsCount"],
         prs=first["pullRequests"]["totalCount"],
@@ -97,7 +106,8 @@ def sample():
     for i in range(700):
         d = today - dt.timedelta(days=i)
         days[d.isoformat()] = 0 if (random.random() < .35 and i > 9) else random.randint(1, 9)
-    return dict(year_total=612, commits=487, prs=23, issues=9, stars=14, repos=12, days=days, today=today,
+    commit_days = {k: max(0, v - random.randint(0, 3)) for k, v in days.items()}
+    return dict(commit_days=commit_days, year_total=612, commits=487, prs=23, issues=9, stars=14, repos=12, days=days, today=today,
                 langs={"TypeScript": [52000, "#3178c6"], "Java": [41000, "#b07219"], "Python": [23000, "#3572A5"],
                        "C++": [15000, "#f34b7d"], "HTML": [9000, "#e34c26"], "CSS": [6000, "#663399"], "PHP": [2000, "#4F5D95"]})
 
@@ -244,6 +254,46 @@ def city_card(s, weeks=53):
     return frame(W, H, f"{year_total:,} contributions in the last year", body)
 
 
+def commits_card(s, n=30):
+    """Commits on each of the last n days as bars that grow in, left to right."""
+    today = s["today"]
+    days = [today - dt.timedelta(days=n - 1 - i) for i in range(n)]
+    vals = [s["commit_days"].get(d.isoformat(), 0) for d in days]
+    top = max(vals) or 1
+    step = 4 if top <= 12 else 5 if top <= 25 else 10
+    ymax = -(-top // step) * step
+    W, H, x0, x1, base, ch = 804, 258, 52, 780, 210, 136
+    slot = (x1 - x0) / n
+    bw = slot * .68
+    body = (f'<style>.b{{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:up .7s cubic-bezier(.2,.8,.2,1) forwards}} '
+            f'@keyframes up{{to{{transform:scaleY(1)}}}} '
+            f'@media (prefers-reduced-motion: reduce){{.b{{animation:none;transform:none}}}}</style>'
+            f'<text class="s" x="{x1}" y="36" text-anchor="end">{sum(vals):,} commits in the last {n} days</text>')
+    for v in range(0, ymax + 1, step):          # gridlines with their values
+        y = base - v / ymax * ch
+        body += (f'<line x1="{x0}" x2="{x1}" y1="{y:.1f}" y2="{y:.1f}" stroke="{LINE}" stroke-dasharray="{"" if v == 0 else "2 4"}"/>'
+                 f'<text class="s" x="{x0 - 10}" y="{y + 4:.1f}" text-anchor="end">{v}</text>')
+    peak = vals.index(top) if max(vals) else -1
+    for i, (d, v) in enumerate(zip(days, vals)):
+        x = x0 + i * slot + (slot - bw) / 2
+        delay = .15 + i * .035
+        tip = f'<title>{d:%a %d %b}: {v} commit{"" if v == 1 else "s"}</title>'
+        if v:
+            h = max(v / ymax * ch, 3)
+            col = mix(SAGE, .45 + .55 * v / top)
+            body += (f'<rect class="b" x="{x:.1f}" y="{base - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{col}" '
+                     f'style="animation-delay:{delay:.2f}s">{tip}</rect>')
+        else:
+            body += f'<rect x="{x:.1f}" y="{base - 2}" width="{bw:.1f}" height="2" rx="1" fill="{TILE}">{tip}</rect>'
+        if i == peak:
+            body += (f'<text class="in v" x="{x + bw / 2:.1f}" y="{base - v / ymax * ch - 8:.1f}" text-anchor="middle" '
+                     f'style="font-size:12px;fill:{SAGE};animation-delay:{delay + .6:.2f}s">{v}</text>')
+        if i % 5 == (n - 1) % 5:                 # a date under every 5th bar, ending on today
+            label = "Today" if d == today else f"{d:%d %b}".lstrip("0")
+            body += f'<text class="s" x="{x + bw / 2:.1f}" y="{base + 22}" text-anchor="middle">{label}</text>'
+    return frame(W, H, "Commits per day", body)
+
+
 def langs_card(s, top=6):
     items = sorted(s["langs"].items(), key=lambda kv: -kv[1][0])
     total = sum(v[0] for _, v in items) or 1
@@ -339,7 +389,7 @@ def main():
     s = sample() if "--sample" in sys.argv else fetch(login)
     os.makedirs(out, exist_ok=True)
     pins = sample_pins() if "--sample" in sys.argv else fetch_pins(login)
-    cards = [("stats", stats_card(s)), ("streak", streak_card(s)), ("languages", langs_card(s)), ("contributions-3d", city_card(s))]
+    cards = [("stats", stats_card(s)), ("streak", streak_card(s)), ("languages", langs_card(s)), ("contributions-3d", city_card(s)), ("commits", commits_card(s))]
     cards += [(f"repo-{r['name'].lower()}", repo_card(r)) for r in pins]
     for name, svg in cards:
         with open(os.path.join(out, f"{name}.svg"), "w", encoding="utf-8") as f:
