@@ -1,5 +1,7 @@
-name: Generate Snake Animation
+name: Update profile images
 
+# Draws the stats, streak, languages, project and 3D contribution cards, plus the snake,
+# and publishes them to the "output" branch that the README points at.
 on:
   schedule:
     - cron: "0 0 * * *"
@@ -14,9 +16,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the cards
+        run: python3 scripts/cards.py ${{ github.repository_owner }} dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Generate snake from contribution grid
         uses: Platane/snk@v3
-        id: snake-gif
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
