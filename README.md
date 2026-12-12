@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="mailto:sohyewen@gmail.com"><img src="assets/btn-email.svg" width="24.9%" alt="Email: sohyewen@gmail.com" /></a><a href="https://www.linkedin.com/in/soh-ye-wen-21b800380/"><img src="assets/btn-linkedin.svg" width="24.9%" alt="LinkedIn" /></a><a href="https://sohyewen.vercel.app"><img src="assets/btn-portfolio.svg" width="24.9%" alt="Portfolio: sohyewen.vercel.app" /></a><a href="https://nova-ai-one-rho.vercel.app"><img src="assets/btn-nova.svg" width="24.9%" alt="Nova AI live demo" /></a>
+  <a href="mailto:sohyewen@gmail.com"><img src="assets/btn-email.svg" width="24.9%" alt="Email: sohyewen@gmail.com" /></a><a href="https://www.linkedin.com/in/soh-ye-wen-21b800380/"><img src="assets/btn-linkedin.svg" width="24.9%" alt="LinkedIn" /></a><a href="https://portfolio-psi-gold-21.vercel.app"><img src="assets/btn-portfolio.svg" width="24.9%" alt="Portfolio website: portfolio-psi-gold-21.vercel.app" /></a><a href="https://nova-ai-one-rho.vercel.app"><img src="assets/btn-nova.svg" width="24.9%" alt="Nova AI live demo" /></a>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/yewen1028/nova-ai"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-nova-ai.svg" alt="Nova AI" /></a>
-  <a href="https://sohyewen.vercel.app"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-portfolio.svg" alt="Portfolio website: sohyewen.vercel.app" /></a>
+  <a href="https://portfolio-psi-gold-21.vercel.app"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-portfolio.svg" alt="Portfolio website: portfolio-psi-gold-21.vercel.app" /></a>
 </p>
 
 <h3 align="center">Activity</h3>

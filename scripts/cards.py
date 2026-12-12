@@ -324,7 +324,7 @@ def langs_card(s, top=6):
 
 PINS = ["nova-ai", "Portfolio"]
 # private repos can't be read by the workflow, so their cards are written out here
-STATIC = {"Portfolio": dict(name="Portfolio", lang="TypeScript", site="sohyewen.vercel.app",
+STATIC = {"Portfolio": dict(name="Portfolio", lang="TypeScript", site="portfolio-psi-gold-21.vercel.app",
                             desc="My personal site, built with Next.js and TypeScript, showing my projects, certificates and resume.")}
 # used only while a repo has no description set on GitHub
 FALLBACK = {"nova-ai": "AI chatbot interface, with a live demo you can try in the browser.",
