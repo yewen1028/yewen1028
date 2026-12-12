@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://github.com/yewen1028/nova-ai"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-nova-ai.svg" alt="Nova AI" /></a>
-  <a href="https://github.com/yewen1028/ParkVault"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-parkvault.svg" alt="ParkVault" /></a>
+  <a href="https://sohyewen.vercel.app"><img width="400" src="https://raw.githubusercontent.com/yewen1028/yewen1028/output/repo-portfolio.svg" alt="Portfolio website: sohyewen.vercel.app" /></a>
 </p>
 
 <h3 align="center">Activity</h3>

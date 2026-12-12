@@ -322,7 +322,10 @@ def langs_card(s, top=6):
     return frame(W, h, "Most used languages", body)
 
 
-PINS = ["nova-ai", "ParkVault"]
+PINS = ["nova-ai", "Portfolio"]
+# private repos can't be read by the workflow, so their cards are written out here
+STATIC = {"Portfolio": dict(name="Portfolio", lang="TypeScript", site="sohyewen.vercel.app",
+                            desc="My personal site, built with Next.js and TypeScript, showing my projects, certificates and resume.")}
 # used only while a repo has no description set on GitHub
 FALLBACK = {"nova-ai": "AI chatbot interface, with a live demo you can try in the browser.",
             "What2Eat": "Web app that helps you decide what to eat, built with React and TypeScript.",
@@ -339,6 +342,9 @@ def rest(path):
 def fetch_pins(login):
     out = []
     for name in PINS:
+        if name in STATIC:
+            out.append(STATIC[name])
+            continue
         r = rest(f"repos/{login}/{name}")
         langs = rest(f"repos/{login}/{name}/languages")
         out.append(dict(name=r["name"], desc=r["description"] or FALLBACK.get(name, ""), lang=next(iter(langs), ""),
@@ -347,7 +353,7 @@ def fetch_pins(login):
 
 
 def sample_pins():
-    return [dict(name=n, desc=FALLBACK[n], lang=l, stars=0, forks=0) for n, l in (("nova-ai", "JavaScript"), ("ParkVault", "Assembly"))]
+    return [dict(name="nova-ai", desc=FALLBACK["nova-ai"], lang="JavaScript", stars=0, forks=0), STATIC["Portfolio"]]
 
 
 LANG_COLORS = {"Assembly": "#6E4C13", "TypeScript": "#3178c6", "JavaScript": "#f1e05a", "Python": "#3572A5", "Java": "#b07219",
@@ -377,8 +383,13 @@ def repo_card(r):
                  f'<text class="s" x="{x + 16}" y="136">{escape(r["lang"])}</text>')
         x += 16 + len(r["lang"]) * 7 + 22
     star = "M6 .8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9l-3.2 1.7.6-3.6L.8 4.6l3.6-.5z"
-    meta += (f'<path d="{star}" transform="translate({x},126)" fill="none" stroke="{MUTED}" stroke-width="1.1" stroke-linejoin="round"/>'
-             f'<text class="s" x="{x + 17}" y="136">{r["stars"]}</text>')
+    if r.get("site"):  # a live website instead of a star count
+        meta += (f'<circle cx="{x + 6}" cy="131" r="5.5" fill="none" stroke="{MUTED}" stroke-width="1.1"/>'
+                 f'<path d="M{x + .5} 131h11M{x + 6} 125.5c-2.5 3-2.5 8 0 11M{x + 6} 125.5c2.5 3 2.5 8 0 11" fill="none" stroke="{MUTED}" stroke-width="1"/>'
+                 f'<text class="s" x="{x + 17}" y="136">{escape(r["site"])}</text>')
+    else:
+        meta += (f'<path d="{star}" transform="translate({x},126)" fill="none" stroke="{MUTED}" stroke-width="1.1" stroke-linejoin="round"/>'
+                 f'<text class="s" x="{x + 17}" y="136">{r["stars"]}</text>')
     body = (f'{desc}{meta}'
             f'<text x="376" y="36" text-anchor="end" style="font-size:15px;fill:{SAGE}">\u2197</text>')
     return frame(400, 160, r["name"], body)
