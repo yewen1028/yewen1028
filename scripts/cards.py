@@ -35,9 +35,10 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
     }
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
-      commitContributionsByRepository(maxRepositories: 100) {
-        contributions(first: 100) { nodes { occurredAt commitCount } }
-      }
+      repositoryContributions(first: 100) { nodes { occurredAt } }
+      issueContributions(first: 100) { nodes { occurredAt } }
+      pullRequestContributions(first: 100) { nodes { occurredAt } }
+      pullRequestReviewContributions(first: 100) { nodes { occurredAt } }
       restrictedContributionsCount
       contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
     }
@@ -79,12 +80,13 @@ def fetch(login):
             langs.setdefault(n["name"], [0, n["color"] or MUTED])[0] += e["size"]
 
     cc = first["contributionsCollection"]
-    commit_days = {}
-    for repo in cc["commitContributionsByRepository"]:
-        for n in repo["contributions"]["nodes"]:
-            # GitHub gives UTC; count each commit on its Malaysia (UTC+8) date
-            day = (dt.datetime.fromisoformat(n["occurredAt"].replace("Z", "+00:00")) + dt.timedelta(hours=8)).date()
-            commit_days[day.isoformat()] = commit_days.get(day.isoformat(), 0) + n["commitCount"]
+    # The per-repository commit list leaves out private repos, but the calendar counts them.
+    # So start from the calendar and take off the public contributions that aren't commits.
+    commit_days = dict(days)
+    for kind in ("repositoryContributions", "issueContributions", "pullRequestContributions", "pullRequestReviewContributions"):
+        for n in cc[kind]["nodes"]:
+            day = n["occurredAt"][:10]
+            commit_days[day] = max(0, commit_days.get(day, 0) - 1)
     return dict(commit_days=commit_days,
         year_total=cc["contributionCalendar"]["totalContributions"],
         commits=cc["totalCommitContributions"] + cc["restrictedContributionsCount"],
